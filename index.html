@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Liên kết Cộng hoá trị</title>
+  <meta name="description" content="Mô phỏng tương tác quá trình hình thành liên kết cộng hoá trị: H₂, O₂, N₂, Cl₂, NH₃, H₂O, CO₂, H₂S, CH₄." />
+  <meta name="theme-color" content="#edf4ff" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/p5@1.11.8/lib/p5.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ================= TOPBAR ================= -->
+    <header class="topbar glass">
+      <div class="logo">
+        <i class="fa-solid fa-atom"></i>
+        <span>Mô phỏng Liên kết Cộng hoá trị</span>
+      </div>
+
+      <div class="molecule-menu">
+        <label for="moleculeSelect"><i class="fa-solid fa-flask-vial"></i> Phân tử:</label>
+        <select id="moleculeSelect">
+          <option value="H2">H₂ — Hydro</option>
+          <option value="O2">O₂ — Oxi</option>
+          <option value="N2">N₂ — Nitơ</option>
+          <option value="Cl2">Cl₂ — Clo</option>
+          <option value="NH3">NH₃ — Amoniac</option>
+          <option value="H2O">H₂O — Nước</option>
+          <option value="CO2">CO₂ — Cacbon đioxit</option>
+          <option value="H2S">H₂S — Hydro sunfua</option>
+          <option value="CH4">CH₄ — Metan</option>
+        </select>
+      </div>
+
+      <div class="simulation-name" id="simTitle">H₂ — Liên kết đơn</div>
+    </header>
+
+    <!-- ================= WORKSPACE ================= -->
+    <div class="workspace">
+      <!-- Toolbar -->
+      <aside class="toolbar glass">
+        <button id="playBtn" title="Chạy"><i class="fa-solid fa-play"></i><span>Chạy</span></button>
+        <button id="pauseBtn" title="Tạm dừng"><i class="fa-solid fa-pause"></i><span>Dừng</span></button>
+        <button id="resetBtn" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></button>
+        <button id="stepBtn" title="Bước"><i class="fa-solid fa-forward-step"></i><span>Bước</span></button>
+        <button id="fullscreenBtn" title="Toàn màn hình"><i class="fa-solid fa-expand"></i><span>Full</span></button>
+        <button id="helpBtn" title="Trợ giúp"><i class="fa-solid fa-circle-question"></i><span>Trợ giúp</span></button>
+      </aside>
+
+      <!-- Canvas -->
+      <main class="canvas-area">
+        <div id="canvas-container"></div>
+
+        <div id="progressPanel" class="glass">
+          <div class="progress-header">
+            <span><i class="fa-solid fa-wave-square"></i> Tiến trình mô phỏng</span>
+            <span id="progressValue">0/5</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill"></div>
+            <div class="stage-markers">
+              <span data-stage="1" title="Tiếp cận">1</span>
+              <span data-stage="2" title="Xen phủ">2</span>
+              <span data-stage="3" title="Chia sẻ electron">3</span>
+              <span data-stage="4" title="Ổn định">4</span>
+              <span data-stage="5" title="Hoàn tất">5</span>
+            </div>
+          </div>
+          <div class="stage-label" id="stageLabel">Sẵn sàng</div>
+        </div>
+      </main>
+
+      <!-- Info panel -->
+      <aside class="info-panel glass">
+        <div class="card">
+          <h2><i class="fa-solid fa-flask"></i> Tên mô phỏng</h2>
+          <p id="simName">Sự hình thành phân tử H₂</p>
+        </div>
+
+        <div class="card">
+          <h2><i class="fa-solid fa-circle-dot"></i> Electron hoá trị</h2>
+          <p id="valenceInfo">H: 1 electron lớp ngoài cùng</p>
+        </div>
+
+        <div class="card">
+          <h2><i class="fa-solid fa-atom"></i> Thông tin nguyên tử</h2>
+          <div id="atomInfo">
+            <div><b>H (Hydro)</b> — Z = 1</div>
+            <div>Cấu hình: 1s¹</div>
+            <div>Độ âm điện: 2.20</div>
+          </div>
+        </div>
+
+        <div class="card explanation">
+          <h2><i class="fa-solid fa-book-open"></i> Giải thích</h2>
+          <div id="explanation">
+            Hai nguyên tử H, mỗi nguyên tử có 1 electron. Chúng góp chung 1 cặp electron
+            tạo thành 1 liên kết đơn cộng hoá trị, giúp mỗi H đạt cấu hình bền của He (2e).
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer glass">© IMPHUONGANH · Framework v2.1</footer>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="tooltip"></div>
+
+  <!-- Help modal -->
+  <div id="modal" class="hidden">
+    <div class="modal-content glass">
+      <h2><i class="fa-solid fa-circle-info"></i> Hướng dẫn sử dụng</h2>
+      <ul>
+        <li><b>Chạy / Dừng / Reset / Bước:</b> điều khiển hoạt ảnh.</li>
+        <li><b>Menu Phân tử:</b> chọn phân tử để mô phỏng.</li>
+        <li><b>Rê chuột lên nguyên tử:</b> hiển thị chú thích chi tiết.</li>
+        <li>Các giai đoạn: <i>tiếp cận → xen phủ → chia sẻ electron → ổn định</i>.</li>
+      </ul>
+      <button id="closeModal">Đóng</button>
+    </div>
+  </div>
+</body>
+</html>
